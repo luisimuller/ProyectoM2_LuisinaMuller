@@ -1,0 +1,33 @@
+{
+  "name": "proyectom2_luisinamuller",
+  "version": "1.0.0",
+  "description": "API REST de MiniBlog con Node.js, Express y PostgreSQL - Proyecto Integrador M2 Henry",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "jest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luisimuller/ProyectoM2_LuisinaMuller.git"
+  },
+  "keywords": [],
+  "author": "Luisina Müller",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/luisimuller/ProyectoM2_LuisinaMuller/issues"
+  },
+  "homepage": "https://github.com/luisimuller/ProyectoM2_LuisinaMuller#readme",
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}
