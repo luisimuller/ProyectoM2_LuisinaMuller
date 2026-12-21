@@ -1,0 +1,13 @@
+SET client_encoding = 'UTF8';
+
+INSERT INTO authors (name, email, bio) VALUES
+    ('Ana García',   'ana@example.com',   'Escribe sobre tecnología'),
+    ('Bruno López',  'bruno@example.com', 'Fan del café y del código'),
+    ('Carla Méndez', 'carla@example.com', NULL);
+
+INSERT INTO posts (author_id, title, content, published) VALUES
+    (1, 'Mi primer post',       'Hola mundo desde el MiniBlog', true),
+    (1, 'Aprendiendo SQL',      'Hoy vimos constraints y FKs',  true),
+    (2, 'El mejor café',        'Un ranking muy subjetivo',     false),
+    (3, 'Borrador',             'Todavía no lo termino',        false),
+    (3, 'Postgres vs pgAdmin',  'SQL Shell alcanza y sobra',    true);
