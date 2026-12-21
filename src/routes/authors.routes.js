@@ -26,4 +26,19 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
+router.post('/', async (req, res, next) => {
+  try {
+    const { name, email, bio } = req.body;
+
+    if (!name || name.trim() === '' || !email || email.trim() === '') {
+      return res.status(400).json({ error: 'name y email son obligatorios' });
+    }
+
+    const newAuthor = await authorsService.createAuthor({ name, email, bio });
+    res.status(201).json(newAuthor);
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;

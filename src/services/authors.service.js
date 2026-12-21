@@ -13,5 +13,16 @@ async function getAllAuthors() {
 async function getAuthorById(id) {
   return authors.find((author) => author.id === Number(id));
 }
+async function createAuthor({ name, email, bio }) {
+  const newAuthor = {
+    id: nextId++,                       
+    name,
+    email,
+    bio: bio ?? null,                   
+    created_at: new Date().toISOString(),
+  };
+  authors.push(newAuthor);
+  return newAuthor;
+}
 
-module.exports = { getAllAuthors, getAuthorById };
+module.exports = { getAllAuthors, getAuthorById,createAuthor  };
