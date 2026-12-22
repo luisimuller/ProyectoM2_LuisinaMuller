@@ -35,7 +35,6 @@ Al empezar, diagramamos juntos con la IA las fases del proyecto a partir de la c
 La IA me pasó el primer endpoint (`GET /authors`) y su función en el service (`getAllAuthors`) como modelo. A partir de ese patrón escribí yo los demás endpoints y funciones, y la IA revisó mi código y me marcó los bugs.
 
 **`PUT /authors/:id`**
-- En la ruta llamaba a `authorsService(...)` en lugar de `authorsService.updateAuthor(...)`.
 - En la validación del body usé `name || name.trim() !== ""` en lugar de `&&`. Con `||`, un nombre de solo espacios pasaba como válido, y si no mandaban `name` la app se rompía al llamar `.trim()` sobre `undefined`.
 
 **`DELETE /authors/:id`**
@@ -47,3 +46,17 @@ La IA me pasó el primer endpoint (`GET /authors`) y su función en el service (
 - En la validación del id de la ruta faltaba el `!` antes de `Number.isInteger`, y por eso todos los ids válidos respondían 400.
 - La ruta no era `async` y llamaba al service sin `await`, así que respondía una Promise vacía (`{}`).
 - Para el 404 comparaba `id === "undefined"`: la variable era la equivocada (tenía que ser `post`) y era el texto `"undefined"` en lugar del valor `undefined`.
+
+**`POST /posts`**
+- Comprobaba si el autor existía **después** de crear el post. Como `createPost` siempre devuelve el post creado, el 404 nunca se ejecutaba y quedaba guardado un post de un autor inexistente. Moví la búsqueda del autor (`getAuthorById`) antes de crear el post.
+- Le pasaba al service `{ id_author }`, pero el service desestructura `author_id`, así que llegaba `undefined`. Aprendí que la forma corta `{ x }` equivale a `{ x: x }`, y que cuando el nombre de la propiedad y el de la variable son distintos hay que escribir `author_id: id_author`.
+
+**`PUT /posts/:id`**
+- Respondía 201 en lugar de 200: el 201 es solo para cuando se crea un recurso.
+- Decisiones: si no mandan `published`, queda en `false` (PUT estricto, igual que `bio` en authors). Y comprobé primero el autor y después el post.
+
+**`GET /posts/author/:authorId`**
+- Intenté detectar "sin posts" con `!postsAuthor` y con `postsAuthor == []`. Ninguno funciona: `filter` siempre devuelve un array, `[]` es *truthy*, y los arrays se comparan por referencia, no por contenido. Además, que un autor no tenga posts no es un error: la respuesta correcta es 200 con un array vacío.
+- Repasamos qué valores son *falsy*, y cuándo conviene `!valor` y cuándo una comparación explícita.
+
+**Decisión: borrado en cascada.** Con arrays, al borrar un autor sus posts quedan huérfanos. Decidí no resolverlo en memoria, porque en la Fase 3 lo hace Postgres con el `ON DELETE CASCADE` del `setup.sql`.
