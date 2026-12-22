@@ -76,7 +76,9 @@ router.put("/:id", async (req, res, next) => {
       return res.status(400).json({ error: "id must be a positive integer" });
     }
     if (!validId_Author) {
-      return res.status(400).json({ error: "author_id must be a positive integer" });
+      return res
+        .status(400)
+        .json({ error: "author_id must be a positive integer" });
     }
     if (!validTitle || !validContent) {
       return res.status(400).json({ error: "title and content are required" });
@@ -95,6 +97,23 @@ router.put("/:id", async (req, res, next) => {
       return res.status(404).json({ error: "Post not found" });
     }
     return res.status(200).json(updatedPost);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/:id", async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const validId = Number.isInteger(id) && id > 0;
+    if (!validId) {
+      return res.status(400).json({ error: "id must be a positive integer" });
+    }
+    const postDeleted = await postsService.deletePost(id);
+    if (postDeleted === undefined) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+    return res.status(200).json(postDeleted);
   } catch (err) {
     next(err);
   }

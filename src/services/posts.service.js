@@ -67,11 +67,21 @@ async function updatePost(id, { title, content, author_id, published }) {
   if (!post) {
     return undefined;
   }
-  post.title=title;
-  post.content=content;
+  post.title = title;
+  post.content = content;
   post.author_id = author_id;
   post.published = published ?? false;
   return post;
 }
 
-module.exports = { getAllPosts, getPostById, createPost, updatePost };
+async function deletePost(id) {
+  const indexPost = posts.findIndex((post) => post.id === id);
+  if (indexPost < 0) {
+    return undefined;
+  }
+  const postDeleted = posts[indexPost];
+  posts.splice(indexPost, 1);
+  return postDeleted;
+}
+
+module.exports = { getAllPosts, getPostById, createPost, updatePost, deletePost };
