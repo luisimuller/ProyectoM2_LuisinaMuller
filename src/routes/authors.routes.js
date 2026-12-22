@@ -17,7 +17,7 @@ router.get("/:id", async (req, res, next) => {
   try {
     const author = await authorsService.getAuthorById(req.params.id);
     if (!author) {
-      return res.status(404).json({ error: "Autor no encontrado" });
+      return res.status(404).json({ error: "Author not found" });
     }
     res.status(200).json(author);
   } catch (err) {
@@ -28,9 +28,11 @@ router.get("/:id", async (req, res, next) => {
 router.post("/", async (req, res, next) => {
   try {
     const { name, email, bio } = req.body;
+    const validName= name && name.trim() !== "";
+    const validEmail =email && email.trim() !== "";
 
-    if (!name || name.trim() === "" || !email || email.trim() === "") {
-      return res.status(400).json({ error: "name y email son obligatorios" });
+    if (!validName || !validEmail) {
+      return res.status(400).json({ error: "name and email are required" });
     }
 
     const newAuthor = await authorsService.createAuthor({ name, email, bio });

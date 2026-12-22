@@ -1,5 +1,6 @@
 const express = require("express");
 const postsService = require("../services/posts.service");
+const authorsService = require("../services/authors.service");
 
 const router = express.Router();
 
@@ -16,7 +17,7 @@ router.get("/:id", async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      return res.status(400).json({ error: "id must be positiuve integer" });
+      return res.status(400).json({ error: "id must be positive integer" });
     }
     const post = await postsService.getPostById(id);
     if (!post) {
@@ -28,6 +29,37 @@ router.get("/:id", async (req, res, next) => {
   }
 });
 
+router.post("/", async (req, res, next) => {
+  try {
+    const { title, content, author_id, published } = req.body;
+    const id_author = Number(author_id);
+    const validId = Number.isInteger(id_author) && id_author > 0;
+    const validTitle = title && title.trim() !== "";
+    const validContent = content && content.trim() !== "";
+
+    if (!validId) {
+      return res
+        .status(400)
+        .json({ error: "author_id must be a positive integer" });
+    }
+    if (!validTitle || !validContent) {
+      return res.status(400).json({ error: "title and content are required" });
+    }
+    const author = await authorsService.getAuthorById(id_author);
+    if (author === undefined) {
+      return res.status(404).json({ error: "Author not found" });
+    }
+    const newPost = await postsService.createPost({
+      title,
+      content,
+      author_id: id_author,
+      published,
+    });
+    
+    return res.status(201).json(newPost);
+  } catch (err) {
+    next(err);
+  }
+});
 
 module.exports = router;
-
