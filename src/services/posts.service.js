@@ -84,4 +84,9 @@ async function deletePost(id) {
   return postDeleted;
 }
 
-module.exports = { getAllPosts, getPostById, createPost, updatePost, deletePost };
+async function getPostsByAuthor(authorId){
+  const postsAuthor = posts.filter((post)=>post.author_id===authorId);
+  return postsAuthor;
+}
+
+module.exports = { getAllPosts, getPostById, createPost, updatePost, deletePost,getPostsByAuthor };
