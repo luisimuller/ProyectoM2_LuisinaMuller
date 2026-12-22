@@ -62,5 +62,16 @@ async function createPost({ title, content, author_id, published }) {
   posts.push(newPost);
   return newPost;
 }
+async function updatePost(id, { title, content, author_id, published }) {
+  const post = posts.find((post) => post.id === id);
+  if (!post) {
+    return undefined;
+  }
+  post.title=title;
+  post.content=content;
+  post.author_id = author_id;
+  post.published = published ?? false;
+  return post;
+}
 
-module.exports = { getAllPosts, getPostById, createPost };
+module.exports = { getAllPosts, getPostById, createPost, updatePost };
