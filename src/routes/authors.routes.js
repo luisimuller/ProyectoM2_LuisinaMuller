@@ -15,7 +15,12 @@ router.get("/", async (req, res, next) => {
 
 router.get("/:id", async (req, res, next) => {
   try {
-    const author = await authorsService.getAuthorById(req.params.id);
+    const id = Number(req.params.id);
+    const validId = Number.isInteger(id) && id > 0;
+    if (!validId) {
+      return res.status(400).json({ error: "id must be a positive integer" });
+    }
+    const author = await authorsService.getAuthorById(id);
     if (!author) {
       return res.status(404).json({ error: "Author not found" });
     }
@@ -28,8 +33,8 @@ router.get("/:id", async (req, res, next) => {
 router.post("/", async (req, res, next) => {
   try {
     const { name, email, bio } = req.body;
-    const validName= name && name.trim() !== "";
-    const validEmail =email && email.trim() !== "";
+    const validName = name && name.trim() !== "";
+    const validEmail = email && email.trim() !== "";
 
     if (!validName || !validEmail) {
       return res.status(400).json({ error: "name and email are required" });
@@ -71,7 +76,7 @@ router.put("/:id", async (req, res, next) => {
 router.delete("/:id", async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id<=0) {
+    if (!Number.isInteger(id) || id <= 0) {
       return res.status(400).json({ error: "id must be a positive integer" });
     }
     const deletedAuthor = await authorsService.deleteAuthor(id);

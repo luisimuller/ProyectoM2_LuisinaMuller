@@ -17,7 +17,7 @@ router.get("/:id", async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      return res.status(400).json({ error: "id must be positive integer" });
+      return res.status(400).json({ error: "id must be a positive integer" });
     }
     const post = await postsService.getPostById(id);
     if (!post) {
@@ -55,7 +55,7 @@ router.post("/", async (req, res, next) => {
       author_id: id_author,
       published,
     });
-    
+
     return res.status(201).json(newPost);
   } catch (err) {
     next(err);

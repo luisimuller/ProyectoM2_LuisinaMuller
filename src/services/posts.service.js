@@ -50,8 +50,8 @@ async function getPostById(id) {
   return posts.find((post) => post.id === Number(id));
 }
 
-async function createPost({title, content, author_id,published}){
-    const newPost = {
+async function createPost({ title, content, author_id, published }) {
+  const newPost = {
     id: nextPostId++,
     title,
     content,
@@ -60,7 +60,7 @@ async function createPost({title, content, author_id,published}){
     created_at: new Date().toISOString(),
   };
   posts.push(newPost);
-    return newPost;
+  return newPost;
 }
 
-module.exports = { getAllPosts,getPostById, createPost };
+module.exports = { getAllPosts, getPostById, createPost };
