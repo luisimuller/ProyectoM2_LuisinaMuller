@@ -54,5 +54,14 @@ async function updateAuthor(id, { name, email, bio }) {
 
   return author;
 }
+async function deleteAuthor(id) {
+  const indexAuthor = authors.findIndex((i) => i.id === id);
+  if (indexAuthor < 0) {
+    return undefined;
+  }
+  const authorBorrado = authors[indexAuthor];
+  authors.splice(indexAuthor, 1);
+  return authorBorrado;
+}
 
-module.exports = { getAllAuthors, getAuthorById, createAuthor, updateAuthor };
+module.exports = { getAllAuthors, getAuthorById, createAuthor, updateAuthor, deleteAuthor };
