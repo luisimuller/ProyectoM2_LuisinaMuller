@@ -1,5 +1,6 @@
 const express = require('express');
 const authorsRouter = require('./routes/authors.routes');
+const postsRouter = require('./routes/posts.routes');
 
 const app = express();
 
@@ -9,6 +10,8 @@ app.get('/', (req, res) => {
   res.json({ message: 'API MiniBlog funcionando' });
 });
 
-app.use('/authors', authorsRouter); // todo lo que empiece con /authors lo maneja este router
+app.use('/authors', authorsRouter);
+app.use('/posts',postsRouter);
+
 
 module.exports = app; // exportamos la app SIN el listen

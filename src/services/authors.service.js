@@ -22,7 +22,7 @@ let authors = [
   },
 ];
 
-let nextId = 4; // simula el SERIAL de Postgres
+let nextId = 4;
 
 async function getAllAuthors() {
   return authors;
@@ -31,6 +31,7 @@ async function getAllAuthors() {
 async function getAuthorById(id) {
   return authors.find((author) => author.id === Number(id));
 }
+
 async function createAuthor({ name, email, bio }) {
   const newAuthor = {
     id: nextId++,
@@ -64,4 +65,10 @@ async function deleteAuthor(id) {
   return authorBorrado;
 }
 
-module.exports = { getAllAuthors, getAuthorById, createAuthor, updateAuthor, deleteAuthor };
+module.exports = {
+  getAllAuthors,
+  getAuthorById,
+  createAuthor,
+  updateAuthor,
+  deleteAuthor,
+};
