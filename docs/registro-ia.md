@@ -24,7 +24,7 @@ Al empezar, diagramamos juntos con la IA las fases del proyecto a partir de la c
 
 ## Fase 1: Base de datos
 
-- La IA me pasó `setup.sql` y `seed.sql` y me explicó las constraints (PK, FK, NOT NULL, UNIQUE), el `ON DELETE CASCADE` y para qué sirve el índice en `posts(author_id)`.
+- La IA me pasó los datos de prueba para `seed.sql` y me explicó las constraints (PK, FK, NOT NULL, UNIQUE), el `ON DELETE CASCADE` y para qué sirve el índice en `posts(author_id)`.
 - Ejecuté los scripts en SQL Shell y probé el CRUD a mano. Provoqué a propósito los errores de email duplicado (UNIQUE), autor inexistente (FK) y título nulo (NOT NULL), y probé el CASCADE borrando un autor.
 - Consultas por problemas:
   - **Seed corrido dos veces:** fallaba el INSERT de autores por email duplicado, pero se duplicaban los posts. Aprendí que siempre se corre setup y después seed.
@@ -60,3 +60,10 @@ La IA me pasó el primer endpoint (`GET /authors`) y su función en el service (
 - Repasamos qué valores son *falsy*, y cuándo conviene `!valor` y cuándo una comparación explícita.
 
 **Decisión: borrado en cascada.** Con arrays, al borrar un autor sus posts quedan huérfanos. Decidí no resolverlo en memoria, porque en la Fase 3 lo hace Postgres con el `ON DELETE CASCADE` del `setup.sql`.
+
+## Fase 3: Conexión a PostgreSQL (en curso)
+
+- La IA me explicó qué es un `Pool` de conexiones, por qué `dotenv` se carga en la primera línea de `app.js` (los tests importan `app.js` sin pasar por `server.js`) y qué es SQL injection, que se evita con queries parametrizadas (`$1`, `$2`).
+- Escribí `src/db/pool.js` y migré las cinco funciones del service de authors a `pool.query`. Error que encontré con la revisión:
+  - En `getAuthorById` devolvía el objeto `result` entero en lugar de `result.rows[0]`. Con eso, el 404 nunca se ejecutaba, porque `result` siempre es un objeto.
+- Las horas de `created_at` salían corridas 3 horas. Cambié las columnas de `TIMESTAMP` a `TIMESTAMPTZ` para que se guarde la zona horaria.
