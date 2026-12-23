@@ -1,6 +1,7 @@
 const express = require("express");
 const postsService = require("../services/posts.service");
 const authorsService = require("../services/authors.service");
+const validateId = require("../middlewares/validateId");
 
 const router = express.Router();
 
@@ -13,12 +14,9 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-router.get("/:id", async (req, res, next) => {
+router.get("/:id", validateId, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id <= 0) {
-      return res.status(400).json({ error: "id must be a positive integer" });
-    }
     const post = await postsService.getPostById(id);
     if (!post) {
       return res.status(404).json({ error: "Post not found" });
@@ -62,19 +60,15 @@ router.post("/", async (req, res, next) => {
   }
 });
 
-router.put("/:id", async (req, res, next) => {
+router.put("/:id", validateId, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const { title, content, author_id, published } = req.body;
     const id_author = Number(author_id);
-    const validId = Number.isInteger(id) && id > 0;
     const validId_Author = Number.isInteger(id_author) && id_author > 0;
     const validTitle = title && title.trim() !== "";
     const validContent = content && content.trim() !== "";
 
-    if (!validId) {
-      return res.status(400).json({ error: "id must be a positive integer" });
-    }
     if (!validId_Author) {
       return res
         .status(400)
@@ -102,13 +96,9 @@ router.put("/:id", async (req, res, next) => {
   }
 });
 
-router.delete("/:id", async (req, res, next) => {
+router.delete("/:id", validateId, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const validId = Number.isInteger(id) && id > 0;
-    if (!validId) {
-      return res.status(400).json({ error: "id must be a positive integer" });
-    }
     const postDeleted = await postsService.deletePost(id);
     if (postDeleted === undefined) {
       return res.status(404).json({ error: "Post not found" });
@@ -119,22 +109,15 @@ router.delete("/:id", async (req, res, next) => {
   }
 });
 
-router.get("/author/:authorId", async (req, res, next) => {
+router.get("/author/:id", validateId, async (req, res, next) => {
   try {
-    const authorId = Number(req.params.authorId);
-    const validAuthorId = Number.isInteger(authorId) && authorId > 0;
-    if (!validAuthorId) {
-      return res
-        .status(400)
-        .json({ error: "authorId must be a positive integer" });
-    }
+    const authorId = Number(req.params.id);
     const author = await authorsService.getAuthorById(authorId);
     if (!author) {
-      return res.status(404).json({error:"Author not found"});
+      return res.status(404).json({ error: "Author not found" });
     }
     const posts = await postsService.getPostsByAuthor(authorId);
-    return res.status(200).json({author,posts})
-
+    return res.status(200).json({ author, posts });
   } catch (err) {
     next(err);
   }
