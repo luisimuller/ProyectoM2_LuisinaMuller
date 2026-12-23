@@ -1,5 +1,6 @@
 const pool = require("../db/pool");
 
+
 async function getAllAuthors() {
   const result = await pool.query("SELECT * FROM authors ORDER BY id");
   return result.rows;

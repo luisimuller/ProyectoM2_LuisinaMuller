@@ -1,6 +1,6 @@
 const pool = require("../db/pool");
 
-let nextPostId = 6;
+
 
 async function getAllPosts() {
   const result = await pool.query("SELECT * FROM posts ORDER BY id");
