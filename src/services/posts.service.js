@@ -1,92 +1,49 @@
-let posts = [
-  {
-    id: 1,
-    author_id: 1,
-    title: "Mi primer post",
-    content: "Hola mundo desde el MiniBlog",
-    published: true,
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: 2,
-    author_id: 1,
-    title: "Aprendiendo SQL",
-    content: "Hoy vimos constraints y FKs",
-    published: true,
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: 3,
-    author_id: 2,
-    title: "El mejor café",
-    content: "Un ranking muy subjetivo",
-    published: false,
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: 4,
-    author_id: 3,
-    title: "Borrador",
-    content: "Todavía no lo termino",
-    published: false,
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: 5,
-    author_id: 3,
-    title: "Postgres vs pgAdmin",
-    content: "SQL Shell alcanza y sobra",
-    published: true,
-    created_at: new Date().toISOString(),
-  },
-];
+const pool = require("../db/pool");
+
 let nextPostId = 6;
 
 async function getAllPosts() {
-  return posts;
+  const result = await pool.query("SELECT * FROM posts ORDER BY id");
+  return result.rows;
 }
 
 async function getPostById(id) {
-  return posts.find((post) => post.id === Number(id));
+  const result = await pool.query("SELECT * FROM posts WHERE id=$1", [id]);
+  return result.rows[0];
 }
 
 async function createPost({ title, content, author_id, published }) {
-  const newPost = {
-    id: nextPostId++,
-    title,
-    content,
-    author_id,
-    published: published ?? false,
-    created_at: new Date().toISOString(),
-  };
-  posts.push(newPost);
-  return newPost;
+  const result = await pool.query(
+    "INSERT INTO posts (title, content, author_id, published ) VALUES($1,$2,$3,$4) RETURNING*",
+    [title, content, author_id, published || false],
+  );
+  return result.rows[0];
 }
+
 async function updatePost(id, { title, content, author_id, published }) {
-  const post = posts.find((post) => post.id === id);
-  if (!post) {
-    return undefined;
-  }
-  post.title = title;
-  post.content = content;
-  post.author_id = author_id;
-  post.published = published ?? false;
-  return post;
+  const result = await pool.query(
+    "UPDATE posts SET title=$1, content =$2, author_id=$3, published=$4 WHERE id=$5 RETURNING *",
+    [title, content, author_id, published || false,id],
+  );
+  return result.rows[0];
 }
 
 async function deletePost(id) {
-  const indexPost = posts.findIndex((post) => post.id === id);
-  if (indexPost < 0) {
-    return undefined;
-  }
-  const postDeleted = posts[indexPost];
-  posts.splice(indexPost, 1);
-  return postDeleted;
+  const result = await pool.query("DELETE FROM posts WHERE id=$1 RETURNING*",[id]);
+  return result.rows[0];
 }
 
-async function getPostsByAuthor(authorId){
-  const postsAuthor = posts.filter((post)=>post.author_id===authorId);
-  return postsAuthor;
+async function getPostsByAuthor(authorId) {
+  const result= await pool.query("SELECT * FROM posts WHERE author_id=$1 ORDER BY id",[authorId]);
+  return result.rows;
+
 }
 
-module.exports = { getAllPosts, getPostById, createPost, updatePost, deletePost,getPostsByAuthor };
+module.exports = {
+  getAllPosts,
+  getPostById,
+  createPost,
+  updatePost,
+  deletePost,
+  getPostsByAuthor,
+};
