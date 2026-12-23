@@ -6,7 +6,7 @@ CREATE TABLE authors (
     name        VARCHAR(100) NOT NULL,
     email       VARCHAR(150) NOT NULL UNIQUE,
     bio         TEXT,                             
-    created_at  TIMESTAMP NOT NULL DEFAULT NOW() 
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE posts (
@@ -15,7 +15,7 @@ CREATE TABLE posts (
     title       VARCHAR(200) NOT NULL,
     content     TEXT NOT NULL,
     published   BOOLEAN NOT NULL DEFAULT false,
-    created_at  TIMESTAMP NOT NULL DEFAULT NOW()
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 

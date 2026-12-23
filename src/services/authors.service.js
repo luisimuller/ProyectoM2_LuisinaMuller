@@ -1,3 +1,4 @@
+const pool= require("../db/pool")
 let authors = [
   {
     id: 1,
@@ -25,11 +26,15 @@ let authors = [
 let nextId = 4;
 
 async function getAllAuthors() {
-  return authors;
+  const result = await pool.query("SELECT * FROM authors ORDER BY id");
+  return result.rows;
 }
 
 async function getAuthorById(id) {
-  return authors.find((author) => author.id === Number(id));
+  const result = await pool.query("SELECT * FROM authors WHERE id=$1",[id]);
+  return result.rows[0];
+
+  /* return authors.find((author) => author.id === Number(id)); */
 }
 
 async function createAuthor({ name, email, bio }) {
