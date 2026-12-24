@@ -13,4 +13,11 @@ describe("GET /authors/:id", () => {
     expect(response.statusCode).toBe(400);
     expect(response.body.error).toContain("positive integer");
   });
+
+  test("el id es valido pero el autor no existe", async ()=>{
+    const response = await request(app).get("/authors/99999");
+
+    expect(response.statusCode).toBe(404);
+    expect (response.body).toEqual({error:"Author not found"})
+  });
 });
