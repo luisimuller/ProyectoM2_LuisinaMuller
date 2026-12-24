@@ -61,9 +61,23 @@ La IA me pasó el primer endpoint (`GET /authors`) y su función en el service (
 
 **Decisión: borrado en cascada.** Con arrays, al borrar un autor sus posts quedan huérfanos. Decidí no resolverlo en memoria, porque en la Fase 3 lo hace Postgres con el `ON DELETE CASCADE` del `setup.sql`.
 
-## Fase 3: Conexión a PostgreSQL (en curso)
+## Fase 3: Conexión a PostgreSQL
 
 - La IA me explicó qué es un `Pool` de conexiones, por qué `dotenv` se carga en la primera línea de `app.js` (los tests importan `app.js` sin pasar por `server.js`) y qué es SQL injection, que se evita con queries parametrizadas (`$1`, `$2`).
-- Escribí `src/db/pool.js` y migré las cinco funciones del service de authors a `pool.query`. Error que encontré con la revisión:
+- Escribí `src/db/pool.js` y migré los services de authors y de posts a `pool.query`. Errores que encontré con la revisión:
   - En `getAuthorById` devolvía el objeto `result` entero en lugar de `result.rows[0]`. Con eso, el 404 nunca se ejecutaba, porque `result` siempre es un objeto.
+  - En `getAllPosts` devolvía `result.rows[0]`, que es solo el primer post. Aprendí la regla: si la consulta busca uno, `rows[0]`; si busca varios, `rows`.
+  - Agregué `ORDER BY` en un `DELETE`. `ORDER BY` solo va en los `SELECT` que devuelven listas.
+  - En `getPostsByAuthor` ordené por `author_id`, pero todos los posts de esa consulta tienen el mismo autor, así que no ordenaba nada. Lo cambié a `ORDER BY id`.
+  - En la misma función usé `author_id` (el nombre de la columna) en el array de valores, en lugar de `authorId` (la variable de JavaScript).
 - Las horas de `created_at` salían corridas 3 horas. Cambié las columnas de `TIMESTAMP` a `TIMESTAMPTZ` para que se guarde la zona horaria.
+
+## Fase 4: Validaciones y manejo de errores
+
+- La IA me explicó cómo viaja un error con `next(err)`, cómo reconoce Express un middleware de errores (por tener 4 parámetros), por qué el orden en `app.js` importa, y la diferencia entre errores del cliente (4xx) y del servidor (5xx).
+- Escribí `errorHandler`, `notFound`, `validateId`, `validateAuthor` y `validatePost`. Errores que encontré con la revisión:
+  - En el `errorHandler` comparé `err.code === 23505` con un número, pero `err.code` es un texto, así que el `if` nunca entraba.
+  - Puse el `notFound` después del `errorHandler`. El manejador de errores tiene que ir último, para atrapar los errores de todo lo anterior.
+  - En `validateAuthor` usé `||` en lugar de `&&` entre el `typeof` y el `.trim()`. Con `||`, los valores que no eran texto llegaban al `.trim()` y la ruta respondía 500.
+  - Pensé que un texto vacío (`""`) era `null`. Es un texto sin caracteres, y por eso hace falta validar con `.trim()` además del `typeof`.
+- Decisión: la unicidad del email no se valida con un `SELECT` en la ruta, sino con el `UNIQUE` de la base, porque es lo único que garantiza que no haya duplicados si llegan dos pedidos al mismo tiempo.
