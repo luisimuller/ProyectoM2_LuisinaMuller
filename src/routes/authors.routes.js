@@ -1,6 +1,7 @@
 const express = require("express");
 const authorsService = require("../services/authors.service");
 const validateId = require("../middlewares/validateId");
+const validateAuthor = require("../middlewares/validateAuthor");
 
 const router = express.Router();
 
@@ -27,16 +28,9 @@ router.get("/:id", validateId, async (req, res, next) => {
   }
 });
 
-router.post("/", async (req, res, next) => {
+router.post("/", validateAuthor, async (req, res, next) => {
   try {
     const { name, email, bio } = req.body;
-    const validName = name && name.trim() !== "";
-    const validEmail = email && email.trim() !== "";
-
-    if (!validName || !validEmail) {
-      return res.status(400).json({ error: "name and email are required" });
-    }
-
     const newAuthor = await authorsService.createAuthor({ name, email, bio });
     res.status(201).json(newAuthor);
   } catch (err) {
@@ -44,15 +38,10 @@ router.post("/", async (req, res, next) => {
   }
 });
 
-router.put("/:id", validateId, async (req, res, next) => {
+router.put("/:id", validateId, validateAuthor, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const { name, email, bio } = req.body;
-    const validName = name && name.trim() !== "";
-    const validEmail = email && email.trim() !== "";
-    if (!validName || !validEmail) {
-      return res.status(400).json({ error: "name and email are required" });
-    }
     const updatedAuthor = await authorsService.updateAuthor(id, {
       name,
       email,
