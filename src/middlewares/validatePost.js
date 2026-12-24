@@ -1,5 +1,5 @@
 const validatePost = (req, res, next) => {
-  const { title, content, author_id } = req.body;
+  const { title, content, author_id } = req.body??{};
   const id_author = Number(author_id);
   const validId = Number.isInteger(id_author) && id_author > 0;
   const validTitle = typeof title === "string" && title.trim() !== "";

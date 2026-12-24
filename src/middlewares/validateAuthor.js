@@ -1,5 +1,5 @@
 const validateAuthor = (req, res, next) => {
-  const { name,email } = req.body;
+  const { name,email } = req.body??{};
   const validateName = typeof name === "string" && name.trim() !== "";
   const validateEmail = typeof email === "string" && email.trim() !== "";
   if (!validateName || !validateEmail) {
