@@ -2,6 +2,7 @@ const express = require("express");
 const postsService = require("../services/posts.service");
 const authorsService = require("../services/authors.service");
 const validateId = require("../middlewares/validateId");
+const validatePost = require("../middlewares/validatePost");
 
 const router = express.Router();
 
@@ -27,23 +28,12 @@ router.get("/:id", validateId, async (req, res, next) => {
   }
 });
 
-router.post("/", async (req, res, next) => {
+router.post("/", validatePost, async (req, res, next) => {
   try {
     const { title, content, author_id, published } = req.body;
     const id_author = Number(author_id);
-    const validId = Number.isInteger(id_author) && id_author > 0;
-    const validTitle = title && title.trim() !== "";
-    const validContent = content && content.trim() !== "";
-
-    if (!validId) {
-      return res
-        .status(400)
-        .json({ error: "author_id must be a positive integer" });
-    }
-    if (!validTitle || !validContent) {
-      return res.status(400).json({ error: "title and content are required" });
-    }
     const author = await authorsService.getAuthorById(id_author);
+
     if (!author) {
       return res.status(404).json({ error: "Author not found" });
     }
@@ -60,24 +50,13 @@ router.post("/", async (req, res, next) => {
   }
 });
 
-router.put("/:id", validateId, async (req, res, next) => {
+router.put("/:id", validateId, validatePost, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const { title, content, author_id, published } = req.body;
     const id_author = Number(author_id);
-    const validId_Author = Number.isInteger(id_author) && id_author > 0;
-    const validTitle = title && title.trim() !== "";
-    const validContent = content && content.trim() !== "";
-
-    if (!validId_Author) {
-      return res
-        .status(400)
-        .json({ error: "author_id must be a positive integer" });
-    }
-    if (!validTitle || !validContent) {
-      return res.status(400).json({ error: "title and content are required" });
-    }
     const author = await authorsService.getAuthorById(id_author);
+
     if (!author) {
       return res.status(404).json({ error: "Author not found" });
     }
