@@ -1,5 +1,5 @@
 const errorHandler = (err, req, res, next) => {
-  console.error(err);
+  console.error(`${req.method} ${req.path}`,err);
   if (err.code === "23505") {
     return res.status(400).json({ error: "email is duplicated" });
   }
