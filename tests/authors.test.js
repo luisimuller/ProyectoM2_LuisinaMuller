@@ -1,5 +1,6 @@
 import request from "supertest";
 import app from "../src/app.js";
+import { expect } from "vitest";
 
 describe("GET /authors/:id", () => {
   test.each([
@@ -14,21 +15,40 @@ describe("GET /authors/:id", () => {
     expect(response.body.error).toContain("positive integer");
   });
 
-  test("el id es valido pero el autor no existe", async ()=>{
+  test("el id es valido pero el autor no existe", async () => {
     const response = await request(app).get("/authors/99999");
 
     expect(response.statusCode).toBe(404);
-    expect (response.body).toEqual({error:"Author not found"});
+    expect(response.body).toEqual({ error: "Author not found" });
   });
 });
 
-describe("POST /authors",()=>{
-    test("el autor fue creado correctamente", async()=>{
-      const email_aleatorio= Date.now();
-        const response =await request(app).post("/authors").send({name: "Sofía", email: `${email_aleatorio}@mail.com`});
+describe("POST /authors", () => {
+  test("el autor fue creado correctamente", async () => {
+    const email_aleatorio = Date.now();
+    const response = await request(app)
+      .post("/authors")
+      .send({ name: "Sofía", email: `${email_aleatorio}@mail.com` });
 
-        expect(response.statusCode).toBe(201);
-        expect(response.body).toMatchObject({name: "Sofía", email: `${email_aleatorio}@mail.com`});
-        expect(response.body).toHaveProperty("id");
-    })
+    expect(response.statusCode).toBe(201);
+    expect(response.body).toMatchObject({
+      name: "Sofía",
+      email: `${email_aleatorio}@mail.com`,
+    });
+    expect(response.body).toHaveProperty("id");
+  });
+
+  test.each([
+    ["falta el name", { email: "marcos@mail.com" }],
+    ["falta el email", { name: "Marcos" }],
+    ["email está vacío", { name: "Estela", email: "" }],
+    ["name está vacío", { name: "", email: "sol@mail.com" }],
+    ["name no es un string", { name: 5, email: "cinco@mail.com" }],
+    ["name es un string solo con espacios", { name: "  ", email: "cinco@mail.com" }],
+  ])("responde 400 si %s", async (motivo, body) => {
+    const response = await request(app).post("/authors").send(body);
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.error).toContain("are required");
+  });
 });
