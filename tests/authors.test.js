@@ -62,16 +62,31 @@ describe("POST /authors", () => {
       "el email no tiene nada adelante del @",
       { name: "Alba", email: "@mail.com" },
     ],
-    ["el email finaliza en el punto", { name: "Alba", email: "@mail." }],
+    ["el email finaliza en el punto", { name: "Alba", email: "alba@mail." }],
     [
-      "el email no tiene nada entre el @ y el . ",
+      "el email no tiene nada entre el @ y el .",
       { name: "Alba", email: "alba@.com" },
     ],
-    ["el email tiene un espacio ", { name: "Alba", email: "alba @mail.com" }],
+    ["el email tiene un espacio", { name: "Alba", email: "alba @mail.com" }],
   ])("responde 400 si %s", async (motivo, body) => {
     const response = await request(app).post("/authors").send(body);
 
     expect(response.statusCode).toBe(400);
     expect(response.body.error).toContain("format is invalid");
   });
+test("email duplicado", async ()=>{
+  const email_constante= Date.now();
+  const response1 = await request(app).post("/authors").send({name:"alba", email:`${email_constante}@mail.com`});
+  const response2 = await request(app).post("/authors").send({name:"alba", email:`${email_constante}@mail.com`});
+
+  expect(response1.statusCode).toBe(201);
+  expect(response1.body).toMatchObject({name:"alba", email:`${email_constante}@mail.com`})
+
+  expect(response2.statusCode).toBe(400);
+  expect(response2.body.error).toContain("is duplicated");
+
 });
+
+});
+
+
