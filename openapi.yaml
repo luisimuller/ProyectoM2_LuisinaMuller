@@ -34,6 +34,19 @@ components:
         error:
           type: string
 
+    AuthorInput:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        bio:
+          type: [string, "null"]
+
 paths:
   /authors:
     get:
@@ -50,6 +63,30 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Author"
+
+    post:
+      summary: Crear un nuevo autor
+      tags:
+        - Authors
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthorInput"
+      responses:
+        "201":
+          description: Autor creado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+        "400":
+          description: Faltan name o email, el formato del email es inválido o el email ya existe
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 
   /authors/{id}:
     get:
