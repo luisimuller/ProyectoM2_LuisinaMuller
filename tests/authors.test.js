@@ -74,19 +74,22 @@ describe("POST /authors", () => {
     expect(response.statusCode).toBe(400);
     expect(response.body.error).toContain("format is invalid");
   });
-test("email duplicado", async ()=>{
-  const email_constante= Date.now();
-  const response1 = await request(app).post("/authors").send({name:"alba", email:`${email_constante}@mail.com`});
-  const response2 = await request(app).post("/authors").send({name:"alba", email:`${email_constante}@mail.com`});
+  test("responde 400 si el email está duplicado", async () => {
+    const email_constante = Date.now();
+    const response1 = await request(app)
+      .post("/authors")
+      .send({ name: "alba", email: `${email_constante}@mail.com` });
+    const response2 = await request(app)
+      .post("/authors")
+      .send({ name: "alba", email: `${email_constante}@mail.com` });
 
-  expect(response1.statusCode).toBe(201);
-  expect(response1.body).toMatchObject({name:"alba", email:`${email_constante}@mail.com`})
+    expect(response1.statusCode).toBe(201);
+    expect(response1.body).toMatchObject({
+      name: "alba",
+      email: `${email_constante}@mail.com`,
+    });
 
-  expect(response2.statusCode).toBe(400);
-  expect(response2.body.error).toContain("is duplicated");
-
+    expect(response2.statusCode).toBe(400);
+    expect(response2.body.error).toContain("is duplicated");
+  });
 });
-
-});
-
-
