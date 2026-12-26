@@ -1,0 +1,43 @@
+openapi: 3.1.1
+
+info:
+  title: API Miniblog
+  version: 1.0.0
+  description: API para gestionar autores y posts
+  contact:
+    name: Luisina Müller
+    email: luisina.e.muller@gmail.com
+
+servers:
+  - url: http://localhost:3000
+    description: Servidor de desarrollo
+
+paths:
+  /authors:
+    get:
+      summary: Obtener todos los autores
+      description: Devuelve una lista de todos los autores en la base de datos
+      tags:
+        - Authors
+      responses:
+        "200":
+          description: Lista de autores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
+                    email:
+                      type: string
+                    bio:
+                      type: [string,"null"]
+                    created_at:
+                      type: string
+                      format: date-time 
+
