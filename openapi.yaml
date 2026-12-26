@@ -79,8 +79,7 @@ components:
           type: string
         published:
           type: boolean
-          default: false         
-           
+          default: false
 
 paths:
   /authors:
@@ -219,6 +218,53 @@ paths:
                 $ref: "#/components/schemas/Error"
         "404":
           description: No encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /posts:
+    get:
+      summary: Obtener todos los posts
+      description: Devuelve una lista de todos los posts en la base de datos
+      tags:
+        - Posts
+      responses:
+        "200":
+          description: Lista de posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Post"
+
+    post:
+      summary: Crear un nuevo post
+      tags:
+        - Posts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostInput"
+      responses:
+        "201":
+          description: Post creado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+        "400":
+          description: El author_id no es un entero positivo o faltan author_id, title o content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+        "404":
+          description: No se encontró autor
           content:
             application/json:
               schema:
