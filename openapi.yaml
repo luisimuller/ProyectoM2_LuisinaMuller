@@ -12,6 +12,28 @@ servers:
   - url: http://localhost:3000
     description: Servidor de desarrollo
 
+components:
+  schemas:
+    Author:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        bio:
+          type: [string, "null"]
+        created_at:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+
 paths:
   /authors:
     get:
@@ -27,17 +49,4 @@ paths:
               schema:
                 type: array
                 items:
-                  type: object
-                  properties:
-                    id:
-                      type: integer
-                    name:
-                      type: string
-                    email:
-                      type: string
-                    bio:
-                      type: [string,"null"]
-                    created_at:
-                      type: string
-                      format: date-time 
-
+                  $ref: "#/components/schemas/Author"
