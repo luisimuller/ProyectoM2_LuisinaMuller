@@ -44,11 +44,34 @@ describe("POST /authors", () => {
     ["email está vacío", { name: "Estela", email: "" }],
     ["name está vacío", { name: "", email: "sol@mail.com" }],
     ["name no es un string", { name: 5, email: "cinco@mail.com" }],
-    ["name es un string solo con espacios", { name: "  ", email: "cinco@mail.com" }],
+    [
+      "name es un string solo con espacios",
+      { name: "  ", email: "cinco@mail.com" },
+    ],
   ])("responde 400 si %s", async (motivo, body) => {
     const response = await request(app).post("/authors").send(body);
 
     expect(response.statusCode).toBe(400);
     expect(response.body.error).toContain("are required");
+  });
+
+  test.each([
+    ["el email no contiene @", { name: "Alba", email: "albamail.com" }],
+    ["el email no tiene extensión", { name: "Alba", email: "alba@mail" }],
+    [
+      "el email no tiene nada adelante del @",
+      { name: "Alba", email: "@mail.com" },
+    ],
+    ["el email finaliza en el punto", { name: "Alba", email: "@mail." }],
+    [
+      "el email no tiene nada entre el @ y el . ",
+      { name: "Alba", email: "alba@.com" },
+    ],
+    ["el email tiene un espacio ", { name: "Alba", email: "alba @mail.com" }],
+  ])("responde 400 si %s", async (motivo, body) => {
+    const response = await request(app).post("/authors").send(body);
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.error).toContain("format is invalid");
   });
 });
