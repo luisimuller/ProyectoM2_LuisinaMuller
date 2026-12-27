@@ -11,3 +11,11 @@ INSERT INTO posts (author_id, title, content, published) VALUES
     (2, 'El mejor café',        'Un ranking muy subjetivo',     false),
     (3, 'Borrador',             'Todavía no lo termino',        false),
     (3, 'Postgres vs pgAdmin',  'SQL Shell alcanza y sobra',    true);
+
+INSERT INTO comments (post_id, author_id, content) VALUES
+    (1, 2, '¡Bienvenida al MiniBlog, Ana!'),
+    (1, 3, 'Muy buen comienzo'),
+    (2, 3, 'Las FKs me costaron al principio'),
+    (2, 1, 'Gracias, Carla. ¡A mí también!'),
+    (3, 1, 'Me tenés que pasar ese ranking'),
+    (5, 2, 'Coincido, SQL Shell alcanza');
