@@ -11,6 +11,8 @@ info:
 servers:
   - url: http://localhost:3000
     description: Servidor de desarrollo
+  - url: https://proyectom2luisinamuller-production.up.railway.app
+    description: Producción (Railway)
 
 components:
   schemas:
