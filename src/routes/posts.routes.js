@@ -1,8 +1,10 @@
 const express = require("express");
 const postsService = require("../services/posts.service");
 const authorsService = require("../services/authors.service");
+const commentsService = require("../services/comments.service");
 const validateId = require("../middlewares/validateId");
 const validatePost = require("../middlewares/validatePost");
+const validateComment = require("../middlewares/validateComment");
 
 const router = express.Router();
 
@@ -101,5 +103,50 @@ router.get("/author/:id", validateId, async (req, res, next) => {
     next(err);
   }
 });
+
+router.get("/:id/comments", validateId, async (req, res, next) => {
+  try {
+    const postId = Number(req.params.id);
+    const post = await postsService.getPostById(postId);
+    if (!post) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+    const comments = await commentsService.getCommentsByPost(postId);
+    return res.status(200).json({ post, comments });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post(
+  "/:id/comments",
+  validateId,
+  validateComment,
+  async (req, res, next) => {
+    try {
+      const postId = Number(req.params.id);
+      const { author_id, content } = req.body;
+      const id_author = Number(author_id);
+      const author = await authorsService.getAuthorById(id_author);
+      const post = await postsService.getPostById(postId);
+
+      if (!author) {
+        return res.status(404).json({ error: "Author not found" });
+      }
+      if (!post) {
+        return res.status(404).json({ error: "Post not found" });
+      }
+
+      const comment = await commentsService.createComment({
+        author_id: id_author,
+        post_id: postId,
+        content,
+      });
+      return res.status(201).json(comment);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 module.exports = router;
