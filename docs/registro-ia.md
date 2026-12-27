@@ -11,7 +11,7 @@ Al empezar, diagramamos juntos con la IA las fases del proyecto a partir de la c
 2. Express con datos en memoria: los 11 endpoints
 3. Conexión a PostgreSQL con `pg`
 4. Validaciones y middleware de errores
-5. Tests con Jest y supertest
+5. Tests con Jest y supertest (después cambié a Vitest, ver Fase 5)
 6. Documentación OpenAPI (Swagger)
 7. Deploy en Railway
 8. README y registro de IA
@@ -81,3 +81,33 @@ La IA me pasó el primer endpoint (`GET /authors`) y su función en el service (
   - En `validateAuthor` usé `||` en lugar de `&&` entre el `typeof` y el `.trim()`. Con `||`, los valores que no eran texto llegaban al `.trim()` y la ruta respondía 500.
   - Pensé que un texto vacío (`""`) era `null`. Es un texto sin caracteres, y por eso hace falta validar con `.trim()` además del `typeof`.
 - Decisión: la unicidad del email no se valida con un `SELECT` en la ruta, sino con el `UNIQUE` de la base, porque es lo único que garantiza que no haya duplicados si llegan dos pedidos al mismo tiempo.
+
+## Fase 5: Tests
+
+- **Decisión: Vitest en lugar de Jest.** La planificación inicial decía Jest, pero en la clase de testing se usa Vitest. Como la consigna pide tests con supertest sin fijar la librería, elegí Vitest para seguir lo visto en clase. Los matchers (`toBe`, `toEqual`, `toContain`...) son los mismos.
+- La IA me explicó la diferencia entre tests unitarios y de endpoints, la estructura AAA (preparar, actuar, verificar), los matchers y `test.each`. Los tests los escribí yo, y la IA los revisó.
+- Errores conceptuales que encontré con la revisión:
+  - En `test.each` pasé los casos sueltos, sin el array que los envuelve. Vitest toma solo el primero como lista, y los demás casos nunca se prueban, aunque los tests salgan en verde.
+  - En el test del POST llamé a `Date.now()` dos veces, en el `.send` y en el `expect`. Cada llamada da un número distinto, así que el email esperado nunca coincidía. Lo calculo una sola vez y lo guardo en una constante.
+  - Comparé con `toEqual` el body del autor creado con el objeto que mandé, pero el body trae además `id`, `bio` y `created_at`. `toEqual` exige igualdad exacta; para "tiene por lo menos estas propiedades" va `toMatchObject`.
+  - Usé `toContain` sobre `response.body`, que es un objeto. El texto del error está en `response.body.error`. También comparé ese texto con un objeto `{ error: ... }`: un string nunca es igual a un objeto.
+  - Escribí `toHaveProperty(id)` sin comillas, y JavaScript buscaba una variable `id`. El nombre de la propiedad se pasa como texto.
+  - Busqué partes de mensajes demasiado generales (`"not found"`), que también coinciden con el 404 de una ruta inexistente. El texto buscado tiene que distinguir ese caso de los demás.
+  - Aprendí que los tests que crean registros tienen que poder correrse varias veces: por eso el email lleva `Date.now()`, para no chocar con el `UNIQUE` en la segunda corrida.
+
+## Fase 6: Documentación OpenAPI
+
+- **Decisión: escribir el `openapi.yaml` a mano** en lugar de generarlo con herramientas automáticas, porque esas herramientas detectan las rutas pero no las validaciones, los mensajes ni los códigos de respuesta.
+- La IA me explicó la estructura de OpenAPI (`info`, `servers`, `paths`, `components`), qué es un `schema`, los tipos de datos y cómo se reutilizan schemas con `$ref`. Me guió endpoint por endpoint y revisó cada uno. Cuando la indentación del YAML me trabó, me pasó el archivo reorganizado con mi contenido, y también el schema de la respuesta 200 de `/posts/author/{id}` (un objeto con `author` y `posts`), que me explicó parte por parte.
+- Errores conceptuales que encontré con la revisión:
+  - Repetí secciones enteras (`paths`, `components`, `/authors`) para agregar cosas nuevas. Cada sección aparece una sola vez: lo nuevo se agrega adentro de la que ya existe.
+  - Usé el schema `Author` en el `requestBody` del POST, pero el cliente no manda `id` ni `created_at`. Separé lo que se recibe (`AuthorInput`, `PostInput`) de lo que se devuelve (`Author`, `Post`). Los `...Input` van solo en `requestBody`.
+  - Escribí `type: [string, null]` sin comillas: en YAML, `null` sin comillas es el valor vacío, no el nombre del tipo. Y en `published` escribí `type: [boolean, false]`, mezclando el tipo con el valor por defecto, que va aparte con `default: false`.
+  - Puse `tags` y `parameters` adentro de una respuesta. Describen el endpoint, así que van al nivel del método, junto a `summary` y `responses`.
+  - En el 400 del PUT de posts confundí el `id` de la URL con el `author_id` del body: son dos datos distintos, validados por middlewares distintos.
+
+## Fase 7: Deploy en Railway
+
+- La IA me guió paso a paso: crear el Postgres, habilitar su acceso público para correr `setup.sql` y `seed.sql` desde mi computadora con `psql`, agregar el repositorio y cargar las variables como referencias a las del Postgres (`${{Postgres.PGHOST}}`), sin cambiar el código.
+- Aprendí la diferencia entre la URL interna (`postgres.railway.internal`, que usa la API dentro de Railway) y la pública (`DATABASE_PUBLIC_URL`, para conectarse desde afuera, que no se comparte porque incluye la contraseña).
+- Error que encontré: creé el servicio de la API desde el botón *New* de la pantalla principal, y Railway lo puso en un proyecto separado del de la base. La red privada funciona solo dentro de un mismo proyecto, así que la API no podía conectarse. Borré ese proyecto y agregué el repositorio adentro del proyecto de la base, con *+ Add*.
