@@ -302,7 +302,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
-
     put:
       summary: Modificar un post
       tags:
@@ -366,6 +365,44 @@ paths:
                 $ref: "#/components/schemas/Error"
         "404":
           description: No encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /posts/author/{id}:
+    get:
+      summary: Obtener los posts de un autor
+      tags:
+        - Posts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: El autor y la lista de sus posts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  author:
+                    $ref: "#/components/schemas/Author"
+                  posts:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Post"
+        "400":
+          description: El id debe ser un entero positivo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: No existe un autor con ese id
           content:
             application/json:
               schema:
