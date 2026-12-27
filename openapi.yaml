@@ -82,6 +82,31 @@ components:
         published:
           type: boolean
           default: false
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+        author_id:
+          type: integer
+        post_id:
+          type: integer
+        content:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    CommentInput:
+      type: object
+      required:
+        - author_id
+        - content
+      properties:
+        author_id:
+          type: integer
+        content:
+          type: string
 
 paths:
   /authors:
@@ -409,3 +434,78 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+
+  /posts/{id}/comments:
+    get:
+      summary: Obtener los comentarios de un post
+      tags:
+        - Comments
+        
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: El post y la lista de sus comentarios
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  post:
+                    $ref: "#/components/schemas/Post"
+                  comments:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Comment"
+        "400":
+          description: El id debe ser un entero positivo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: No existe un post con ese id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+    post:
+      summary: Crear un nuevo comentario
+      tags:
+        - Comments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer  
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentInput"
+      responses:
+        "201":
+          description: Comentario creado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+        "400":
+          description: el id o author_id no son enteros positivos o falta el content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: El post o el autor no existen
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"                          
