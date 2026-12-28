@@ -1,6 +1,6 @@
 # API MiniBlog
 
-API REST para gestionar **autores** y sus **posts**, hecha con Node.js, Express y PostgreSQL.
+API REST para gestionar **autores**, sus **posts** y los **comentarios** de cada post, hecha con Node.js, Express y PostgreSQL.
 
 Proyecto Integrador del Módulo 2 de Henry (Full Stack).
 
@@ -24,7 +24,7 @@ Proyecto Integrador del Módulo 2 de Henry (Full Stack).
 
 ```text
 db/
-  setup.sql            # crea las tablas, las restricciones y el índice
+  setup.sql            # crea las tablas, las restricciones y los índices
   seed.sql             # carga datos de prueba
 docs/
   registro-ia.md       # registro del uso de IA en el proyecto
@@ -32,7 +32,7 @@ src/
   app.js               # configuración de Express (middlewares y rutas)
   server.js            # levanta el servidor (app.listen)
   db/pool.js           # pool de conexiones a PostgreSQL
-  routes/              # endpoints de authors y posts
+  routes/              # endpoints de authors, posts y comments
   services/            # consultas SQL
   middlewares/         # validaciones, 404 y manejo global de errores
 tests/                 # tests de endpoints con Vitest y supertest
@@ -45,8 +45,16 @@ openapi.yaml           # especificación OpenAPI de la API
 
 - **authors:** `id`, `name` (obligatorio), `email` (obligatorio y único), `bio` (opcional), `created_at`.
 - **posts:** `id`, `author_id` (FK a `authors.id`), `title`, `content`, `published` (por defecto `false`), `created_at`.
+- **comments:** `id`, `post_id` (FK a `posts.id`), `author_id` (FK a `authors.id`), `content`, `created_at`.
 
-Un autor puede tener muchos posts. La FK tiene **`ON DELETE CASCADE`**: al eliminar un autor, se eliminan también sus posts. Hay un índice en `posts(author_id)` para acelerar la búsqueda de los posts de un autor.
+Un autor puede tener muchos posts, y un post puede tener muchos comentarios. Cada comentario pertenece a un post y lo escribe un autor, que puede ser distinto del autor del post.
+
+Todas las FK tienen **`ON DELETE CASCADE`**:
+
+- Al eliminar un **post**, se eliminan sus comentarios.
+- Al eliminar un **autor**, se eliminan sus posts (y, con ellos, los comentarios de esos posts) y también los comentarios que escribió en posts de otros autores.
+
+Hay índices en `posts(author_id)` y en `comments(post_id)` para acelerar las búsquedas de los posts de un autor y de los comentarios de un post.
 
 ---
 
@@ -116,13 +124,15 @@ La API queda en `http://localhost:3000` y la documentación en `http://localhost
 | GET | `/authors/:id` | Detalle de un autor | 200, 400, 404 |
 | POST | `/authors` | Crea un autor | 201, 400 |
 | PUT | `/authors/:id` | Actualiza un autor | 200, 400, 404 |
-| DELETE | `/authors/:id` | Elimina un autor y sus posts | 200, 400, 404 |
+| DELETE | `/authors/:id` | Elimina un autor, sus posts y sus comentarios | 200, 400, 404 |
 | GET | `/posts` | Lista todos los posts | 200 |
 | GET | `/posts/:id` | Detalle de un post | 200, 400, 404 |
 | GET | `/posts/author/:authorId` | Un autor y la lista de sus posts | 200, 400, 404 |
 | POST | `/posts` | Crea un post | 201, 400, 404 |
 | PUT | `/posts/:id` | Actualiza un post | 200, 400, 404 |
-| DELETE | `/posts/:id` | Elimina un post | 200, 400, 404 |
+| DELETE | `/posts/:id` | Elimina un post y sus comentarios | 200, 400, 404 |
+| GET | `/posts/:id/comments` | Un post y la lista de sus comentarios | 200, 400, 404 |
+| POST | `/posts/:id/comments` | Crea un comentario en un post | 201, 400, 404 |
 
 El detalle de cada endpoint (body, parámetros y respuestas) está en la documentación de Swagger, en `/docs`.
 
@@ -140,11 +150,19 @@ El detalle de cada endpoint (body, parámetros y respuestas) está en la documen
 { "author_id": 1, "title": "Mi primer post", "content": "Contenido del post", "published": true }
 ```
 
+`POST /posts/:id/comments` (el post va en la URL, no en el body):
+
+```json
+{ "author_id": 2, "content": "¡Muy buen post!" }
+```
+
 ### Decisiones de diseño
 
 - **PUT estricto:** el PUT reemplaza el recurso completo, así que exige los mismos campos obligatorios que el POST. Si no se envían los campos opcionales, toman su valor por defecto (`bio` queda en `null` y `published` en `false`).
 - **DELETE responde 200 con el recurso eliminado**, siguiendo lo visto en clase, en lugar de un 204 sin contenido.
 - **`GET /posts/author/:authorId`** devuelve `{ author, posts }`. Si el autor existe pero no tiene posts, responde 200 con `posts` vacío; si el autor no existe, 404.
+- **Comentarios como rutas anidadas en posts** (`/posts/:id/comments`): un comentario siempre pertenece a un post, así que el post se indica en la URL. `GET /posts/:id/comments` devuelve `{ post, comments }`, igual que el endpoint de los posts de un autor; si el post no existe, responde 404.
+- **Borrado en cascada de los comentarios de un autor:** se eligió `ON DELETE CASCADE` también en `comments.author_id` (y no `SET NULL`), porque un comentario sin autor pierde contexto: no se sabe quién lo escribió, y una crítica anónima no tiene el mismo peso que una firmada.
 - **Email único:** se garantiza con la restricción `UNIQUE` de la base, y no con un `SELECT` previo, porque es lo único que evita duplicados si llegan dos pedidos al mismo tiempo.
 
 ## Validaciones y errores
@@ -159,6 +177,7 @@ Todas las respuestas de error tienen la forma `{ "error": "mensaje" }`.
 | El email ya existe | 400 | `email is duplicated` |
 | `author_id` no es un entero positivo | 400 | `author_id must be a positive integer` |
 | Faltan `title` o `content`, o están vacíos | 400 | `title and content are required` |
+| Falta `content` en un comentario, o está vacío | 400 | `content is required` |
 | El autor no existe | 404 | `Author not found` |
 | El post no existe | 404 | `Post not found` |
 | La ruta no existe | 404 | `Route not found` |
@@ -236,6 +255,18 @@ DB_PASSWORD=${{Postgres.PGPASSWORD}}
 
 ---
 
+## Extra credit: comentarios
+
+Se agregó la entidad **comments**, asociada a posts y authors:
+
+- **Tabla `comments`** en `setup.sql`, con dos claves foráneas (`post_id` y `author_id`), ambas `NOT NULL` y con `ON DELETE CASCADE`, y un índice en `post_id`. Datos de prueba en `seed.sql`.
+- **Endpoints** para listar y crear comentarios: `GET` y `POST /posts/:id/comments`.
+- **Misma arquitectura** que el resto: `comments.service.js` para las consultas, el middleware `validateComment` para el body y las rutas en `posts.routes.js`.
+- **Documentados** en Swagger, en la sección *Comments*.
+- **Desplegado en Railway**, con la tabla creada en la base de producción.
+
+---
+
 ## Uso de IA
 
-El proyecto se hizo con Claude (Anthropic) como tutor. El detalle de cómo se usó en cada fase, con los errores conceptuales que fui corrigiendo, está en [`docs/registro-ia.md`](docs/registro-ia.md).
+Para realizar el proyecto utilicé Claude (Anthropic) como tutor. El detalle de cómo se usó en cada fase, con los errores conceptuales que fui corrigiendo, está en [`docs/registro-ia.md`](docs/registro-ia.md).

@@ -35,27 +35,33 @@ Al empezar, diagramamos juntos con la IA las fases del proyecto a partir de la c
 La IA me pasó el primer endpoint (`GET /authors`) y su función en el service (`getAllAuthors`) como modelo. A partir de ese patrón escribí yo los demás endpoints y funciones, y la IA revisó mi código y me marcó los bugs.
 
 **`PUT /authors/:id`**
+
 - En la validación del body usé `name || name.trim() !== ""` en lugar de `&&`. Con `||`, un nombre de solo espacios pasaba como válido, y si no mandaban `name` la app se rompía al llamar `.trim()` sobre `undefined`.
 
 **`DELETE /authors/:id`**
+
 - En el service (`deleteAuthor`) no frenaba el caso de un autor inexistente: `findIndex` devolvía `-1` y `splice(-1, 1)` borraba el **último** autor del array. Agregué la comprobación antes del `splice`.
 - Intenté detectar el "no encontrado" con `!indexAuthor`, pero no sirve: `-1` es *truthy* y el índice `0` es *falsy*.
 - En la validación del id de la ruta usé `!Number.isInteger(id) && id < 0` en lugar de `|| id <= 0`. Con `&&` no se frenaban ni `abc` ni `-5`, y con `< 0` pasaba el `0`.
 
 **`GET /posts` y `GET /posts/:id`**
+
 - En la validación del id de la ruta faltaba el `!` antes de `Number.isInteger`, y por eso todos los ids válidos respondían 400.
 - La ruta no era `async` y llamaba al service sin `await`, así que respondía una Promise vacía (`{}`).
 - Para el 404 comparaba `id === "undefined"`: la variable era la equivocada (tenía que ser `post`) y era el texto `"undefined"` en lugar del valor `undefined`.
 
 **`POST /posts`**
+
 - Comprobaba si el autor existía **después** de crear el post. Como `createPost` siempre devuelve el post creado, el 404 nunca se ejecutaba y quedaba guardado un post de un autor inexistente. Moví la búsqueda del autor (`getAuthorById`) antes de crear el post.
 - Le pasaba al service `{ id_author }`, pero el service desestructura `author_id`, así que llegaba `undefined`. Aprendí que la forma corta `{ x }` equivale a `{ x: x }`, y que cuando el nombre de la propiedad y el de la variable son distintos hay que escribir `author_id: id_author`.
 
 **`PUT /posts/:id`**
+
 - Respondía 201 en lugar de 200: el 201 es solo para cuando se crea un recurso.
 - Decisiones: si no mandan `published`, queda en `false` (PUT estricto, igual que `bio` en authors). Y comprobé primero el autor y después el post.
 
 **`GET /posts/author/:authorId`**
+
 - Intenté detectar "sin posts" con `!postsAuthor` y con `postsAuthor == []`. Ninguno funciona: `filter` siempre devuelve un array, `[]` es *truthy*, y los arrays se comparan por referencia, no por contenido. Además, que un autor no tenga posts no es un error: la respuesta correcta es 200 con un array vacío.
 - Repasamos qué valores son *falsy*, y cuándo conviene `!valor` y cuándo una comparación explícita.
 
@@ -111,3 +117,15 @@ La IA me pasó el primer endpoint (`GET /authors`) y su función en el service (
 - La IA me guió paso a paso: crear el Postgres, habilitar su acceso público para correr `setup.sql` y `seed.sql` desde mi computadora con `psql`, agregar el repositorio y cargar las variables como referencias a las del Postgres (`${{Postgres.PGHOST}}`), sin cambiar el código.
 - Aprendí la diferencia entre la URL interna (`postgres.railway.internal`, que usa la API dentro de Railway) y la pública (`DATABASE_PUBLIC_URL`, para conectarse desde afuera, que no se comparte porque incluye la contraseña).
 - Error que encontré: creé el servicio de la API desde el botón *New* de la pantalla principal, y Railway lo puso en un proyecto separado del de la base. La red privada funciona solo dentro de un mismo proyecto, así que la API no podía conectarse. Borré ese proyecto y agregué el repositorio adentro del proyecto de la base, con *+ Add*.
+
+## Fase 9: Extra credit (comentarios)
+
+- **Decisiones de diseño, mías:**
+  - Las dos claves foráneas de `comments` (`post_id` y `author_id`) son `NOT NULL` y llevan `ON DELETE CASCADE`. Para `author_id` evalué `SET NULL`, pero lo descarté: un comentario sin autor pierde contexto, y una crítica anónima no tiene el mismo peso que una firmada.
+  - Elegí rutas anidadas (`/posts/:id/comments`) en lugar de un recurso `/comments` aparte, porque un comentario siempre pertenece a un post. El `GET` devuelve `{ post, comments }`, igual que `/posts/author/:id`.
+- La IA me pasó los datos de prueba de los comentarios para `seed.sql`. La tabla, el service, el middleware y las rutas los escribí yo, y la IA los revisó.
+- Errores conceptuales que encontré con la revisión:
+  - En `getCommentsByPost` filtré por `id` (el del comentario) en lugar de `post_id`, y devolví `rows[0]` en lugar de `rows`.
+  - En `validateComment` validé un `post_id` que no viene en el body (con rutas anidadas viaja en la URL y ya lo valida `validateId`), y después lo busqué en `req.params.post_id`, cuando el nombre del parámetro sale de la ruta (`:id`).
+  - En Swagger describí la respuesta del `GET` como un array de comentarios, cuando la API devuelve un objeto con `post` y `comments`.
+- En producción volví a correr `setup.sql` y `seed.sql` para crear la tabla ya que solo estamos trabajando con datos de prueba.
