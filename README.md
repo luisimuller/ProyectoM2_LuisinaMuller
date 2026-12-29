@@ -165,6 +165,218 @@ El detalle de cada endpoint (body, parámetros y respuestas) está en la documen
 - **Borrado en cascada de los comentarios de un autor:** se eligió `ON DELETE CASCADE` también en `comments.author_id` (y no `SET NULL`), porque un comentario sin autor pierde contexto: no se sabe quién lo escribió, y una crítica anónima no tiene el mismo peso que una firmada.
 - **Email único:** se garantiza con la restricción `UNIQUE` de la base, y no con un `SELECT` previo, porque es lo único que evita duplicados si llegan dos pedidos al mismo tiempo.
 
+## Ejemplos de uso
+
+Estos comandos se ejecutan contra la API en producción. Las respuestas son las que devolvió la API al probarlos (los ids y las fechas pueden variar).
+
+### Listar los autores
+
+```bash
+curl https://proyectom2luisinamuller-production.up.railway.app/authors
+```
+
+**Respuesta (200):**
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Ana García",
+    "email": "ana@example.com",
+    "bio": "Escribe sobre tecnología",
+    "created_at": "2026-12-27T22:35:50.320Z"
+  },
+  {
+    "id": 2,
+    "name": "Bruno López",
+    "email": "bruno@example.com",
+    "bio": "Fan del café y del código",
+    "created_at": "2026-12-27T22:35:50.320Z"
+  },
+  {
+    "id": 3,
+    "name": "Carla Méndez",
+    "email": "carla@example.com",
+    "bio": null,
+    "created_at": "2026-12-27T22:35:50.320Z"
+  }
+]
+```
+
+### Obtener un autor
+
+```bash
+curl https://proyectom2luisinamuller-production.up.railway.app/authors/1
+```
+
+**Respuesta (200):**
+
+```json
+{
+  "id": 1,
+  "name": "Ana García",
+  "email": "ana@example.com",
+  "bio": "Escribe sobre tecnología",
+  "created_at": "2026-12-27T22:35:50.320Z"
+}
+```
+
+### Pedir un autor que no existe
+
+```bash
+curl https://proyectom2luisinamuller-production.up.railway.app/authors/99999
+```
+
+**Respuesta (404):**
+
+```json
+{
+  "error": "Author not found"
+}
+```
+
+### Crear un autor
+
+```bash
+curl -X POST https://proyectom2luisinamuller-production.up.railway.app/authors \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Maria Rodriguez", "email": "maria@example.com", "bio": "Escribe sobre APIs"}'
+```
+
+**Respuesta (201):**
+
+```json
+{
+  "id": 4,
+  "name": "Maria Rodriguez",
+  "email": "maria@example.com",
+  "bio": "Escribe sobre APIs",
+  "created_at": "2026-12-29T02:04:51.515Z"
+}
+```
+
+### Obtener los posts de un autor
+
+```bash
+curl https://proyectom2luisinamuller-production.up.railway.app/posts/author/1
+```
+
+**Respuesta (200):**
+
+```json
+{
+  "author": {
+    "id": 1,
+    "name": "Ana García",
+    "email": "ana@example.com",
+    "bio": "Escribe sobre tecnología",
+    "created_at": "2026-12-27T22:35:50.320Z"
+  },
+  "posts": [
+    {
+      "id": 1,
+      "author_id": 1,
+      "title": "Mi primer post",
+      "content": "Hola mundo desde el MiniBlog",
+      "published": true,
+      "created_at": "2026-12-27T22:35:50.573Z"
+    },
+    {
+      "id": 2,
+      "author_id": 1,
+      "title": "Aprendiendo SQL",
+      "content": "Hoy vimos constraints y FKs",
+      "published": true,
+      "created_at": "2026-12-27T22:35:50.573Z"
+    }
+  ]
+}
+```
+
+### Crear un comentario en un post
+
+```bash
+curl -X POST https://proyectom2luisinamuller-production.up.railway.app/posts/1/comments \
+  -H "Content-Type: application/json" \
+  -d '{"author_id": 2, "content": "Muy buen post"}'
+```
+
+**Respuesta (201):**
+
+```json
+{
+  "id": 7,
+  "author_id": 2,
+  "post_id": 1,
+  "content": "Muy buen post",
+  "created_at": "2026-12-29T02:04:53.091Z"
+}
+```
+
+### Obtener los comentarios de un post
+
+```bash
+curl https://proyectom2luisinamuller-production.up.railway.app/posts/1/comments
+```
+
+**Respuesta (200):**
+
+```json
+{
+  "post": {
+    "id": 1,
+    "author_id": 1,
+    "title": "Mi primer post",
+    "content": "Hola mundo desde el MiniBlog",
+    "published": true,
+    "created_at": "2026-12-27T22:35:50.573Z"
+  },
+  "comments": [
+    {
+      "id": 1,
+      "author_id": 2,
+      "post_id": 1,
+      "content": "¡Bienvenida al MiniBlog, Ana!",
+      "created_at": "2026-12-27T22:35:50.826Z"
+    },
+    {
+      "id": 2,
+      "author_id": 3,
+      "post_id": 1,
+      "content": "Muy buen comienzo",
+      "created_at": "2026-12-27T22:35:50.826Z"
+    },
+    {
+      "id": 7,
+      "author_id": 2,
+      "post_id": 1,
+      "content": "Muy buen post",
+      "created_at": "2026-12-29T02:04:53.091Z"
+    }
+  ]
+}
+```
+
+### Eliminar un autor
+
+```bash
+curl -X DELETE https://proyectom2luisinamuller-production.up.railway.app/authors/4
+```
+
+**Respuesta (200):**
+
+```json
+{
+  "id": 4,
+  "name": "Maria Rodriguez",
+  "email": "maria@example.com",
+  "bio": "Escribe sobre APIs",
+  "created_at": "2026-12-29T02:04:51.515Z"
+}
+```
+
+El DELETE devuelve el autor eliminado. Al borrar un autor, también se borran sus posts y sus comentarios.
+
 ## Validaciones y errores
 
 Todas las respuestas de error tienen la forma `{ "error": "mensaje" }`.
@@ -189,7 +401,7 @@ Los errores pasan por un **middleware global** (`errorHandler`), que traduce los
 
 ## Tests
 
-Los tests usan **Vitest** y **supertest**: hacen requests HTTP reales a la app y verifican el código de estado y el body de la respuesta. Cubren casos de éxito y de error (20 tests en total).
+Los tests usan **Vitest** y **supertest**: hacen requests HTTP reales a la app y verifican el código de estado y el body de la respuesta. Cubren casos de éxito y de error (29 tests en total).
 
 ```bash
 npm test                # corre todos los tests una vez
